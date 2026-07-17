@@ -1,12 +1,10 @@
 //! Fetching path names.
 
 #![deny(missing_docs)]
+#![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 use std::{path::Path, str::Utf8Error};
-
-#[cfg(feature = "diagnostics")]
-use miette::Diagnostic;
 
 use non_empty_str::{EmptyStr, NonEmptyStr, NonEmptyString};
 use thiserror::Error;
@@ -17,30 +15,17 @@ mod sealed {
 
 /// Represents errors that can occur when fetching path names.
 #[derive(Debug, Error)]
-#[cfg_attr(feature = "diagnostics", derive(Diagnostic))]
 pub enum Error {
     /// Path name not found.
     #[error("path name not found")]
-    #[cfg_attr(
-        feature = "diagnostics",
-        diagnostic(code(path_name::not_found), help("make sure the path name is present"))
-    )]
     NotFound,
 
     /// Empty path name encountered.
     #[error("empty path name encountered")]
-    #[cfg_attr(
-        feature = "diagnostics",
-        diagnostic(code(path_name::empty), help("make sure the path name is non-empty"))
-    )]
     Empty(#[from] EmptyStr),
 
     /// Invalid UTF-8 in path name.
     #[error("invalid utf-8 in path name")]
-    #[cfg_attr(
-        feature = "diagnostics",
-        diagnostic(code(path_name::utf8), help("make sure the path name is valid utf-8"))
-    )]
     Utf8(#[from] Utf8Error),
 }
 
